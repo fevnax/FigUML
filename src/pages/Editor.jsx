@@ -3,8 +3,7 @@ import { useParams, useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { saveDiagram, loadDiagram } from '../utils/diagramStorage';
-import { renderCustomDiagram, hasCustomRenderer, DIAGRAM_TYPES, DIAGRAM_GUIDES } from '../utils/diagramEngine';
-import { renderWithKroki } from '../utils/kroki';
+import { renderCustomDiagram, DIAGRAM_TYPES, DIAGRAM_GUIDES } from '../utils/diagramEngine';
 import { v4 as uuidv4 } from 'uuid';
 import { EditorView, basicSetup } from 'codemirror';
 import { EditorState } from '@codemirror/state';
@@ -24,7 +23,6 @@ export default function Editor() {
     const [outputFormat, setOutputFormat] = useState('svg');
     const [renderedOutput, setRenderedOutput] = useState('');
     const [renderError, setRenderError] = useState('');
-    const [rendering, setRendering] = useState(false);
     const [showMenu, setShowMenu] = useState(false);
     const [saved, setSaved] = useState(false);
     const [clearModal, setClearModal] = useState(false);
@@ -81,7 +79,7 @@ export default function Editor() {
         if (renderTimeoutRef.current) clearTimeout(renderTimeoutRef.current);
         renderTimeoutRef.current = setTimeout(() => handleRender(), 500);
         return () => { if (renderTimeoutRef.current) clearTimeout(renderTimeoutRef.current); };
-    }, [code, diagramType, outputFormat]);
+    }, [code, diagramType]);
 
     // Auto-save
     useEffect(() => {
@@ -117,38 +115,26 @@ export default function Editor() {
         return () => container.removeEventListener('wheel', handleWheel);
     }, []);
 
-    const handleRender = useCallback(async () => {
+    const handleRender = useCallback(() => {
         if (!code.trim()) {
             setRenderedOutput('');
             setRenderError('');
             return;
         }
 
-        setRendering(true);
         setRenderError('');
 
         try {
-            if (hasCustomRenderer(diagramType)) {
-                const result = renderCustomDiagram(code, diagramType);
-                if (result) {
-                    setRenderedOutput(result);
-                } else {
-                    setRenderError('Could not parse diagram. Check your syntax.');
-                }
+            const result = renderCustomDiagram(code, diagramType);
+            if (result) {
+                setRenderedOutput(result);
             } else {
-                const result = await renderWithKroki(code, diagramType, outputFormat);
-                if (outputFormat === 'svg') {
-                    setRenderedOutput(result);
-                } else {
-                    setRenderedOutput(`<img src="${result}" alt="Rendered diagram" />`);
-                }
+                setRenderError('Could not parse diagram. Check your syntax.');
             }
         } catch (err) {
             setRenderError(err.message || 'Failed to render diagram');
         }
-
-        setRendering(false);
-    }, [code, diagramType, outputFormat]);
+    }, [code, diagramType]);
 
     const handleAutoSave = async () => {
         if (!user) return;
@@ -370,26 +356,20 @@ export default function Editor() {
                 </div>
 
                 <div className="editor-pane__output" ref={outputRef}>
-                    {rendering && (
-                        <div className="editor-pane__rendering">
-                            <div className="spinner" />
-                            <span>Rendering...</span>
-                        </div>
-                    )}
                     {renderError && (
                         <div className="editor-pane__error">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
                             <span>{renderError}</span>
                         </div>
                     )}
-                    {!rendering && !renderError && renderedOutput && (
+                    {!renderError && renderedOutput && (
                         <div
                             className="editor-pane__svg-container"
                             style={{ transform: `scale(${zoomLevel})`, transformOrigin: 'center center' }}
                             dangerouslySetInnerHTML={{ __html: renderedOutput }}
                         />
                     )}
-                    {!rendering && !renderError && !renderedOutput && (
+                    {!renderError && !renderedOutput && (
                         <div className="editor-pane__placeholder">
                             <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
                                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />

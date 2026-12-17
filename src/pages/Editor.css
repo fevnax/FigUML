@@ -239,11 +239,6 @@
     height: auto;
 }
 
-.editor-pane__svg-container img {
-    max-width: 100%;
-    height: auto;
-}
-
 .editor-pane__placeholder {
     display: flex;
     flex-direction: column;
@@ -251,13 +246,6 @@
     gap: 12px;
     color: var(--text-tertiary);
     text-align: center;
-}
-
-.editor-pane__rendering {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: var(--text-secondary);
 }
 
 .editor-pane__error {

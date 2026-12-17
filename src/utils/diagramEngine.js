@@ -19,12 +19,8 @@ const COLORS = {
     border: '#cbd5e1', line: '#475569',
 };
 
-const CLASS_PALETTE = ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#8b5cf6', '#14b8a6'];
-
 function esc(str) { return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-function escapeHtml(str) { return esc(str); }
 function mt(text, fs = 14) { return text.length * fs * 0.58; }
-function measureText(t, f) { return mt(t, f); }
 
 function boxEdge(box, tx, ty) {
     const cx = box.x + box.w / 2, cy = box.y + box.h / 2, dx = tx - cx, dy = ty - cy;
@@ -32,7 +28,6 @@ function boxEdge(box, tx, ty) {
     const s = Math.abs(dx) * (box.h / 2) > Math.abs(dy) * (box.w / 2) ? (box.w / 2) / Math.abs(dx) : (box.h / 2) / Math.abs(dy);
     return { x: cx + dx * s, y: cy + dy * s };
 }
-function getBoxEdgePoint(b, tx, ty) { return boxEdge(b, tx, ty); }
 
 function wrapSvg(content, w, h) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="font-family:'Inter',-apple-system,sans-serif;">
@@ -1034,10 +1029,6 @@ export function renderCustomDiagram(code, diagramType) {
     if (!renderer) return null;
     try { return renderer(code); }
     catch (err) { console.error(`Custom render error (${diagramType}):`, err); return null; }
-}
-
-export function hasCustomRenderer(diagramType) {
-    return diagramType in CUSTOM_RENDERERS;
 }
 
 // ============================================================================

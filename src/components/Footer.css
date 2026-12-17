@@ -65,19 +65,6 @@
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.creator-card__photo-placeholder {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.5);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--primary);
-    border: 3px solid rgba(255, 255, 255, 0.6);
-}
-
 /* Body - light themed */
 .creator-card__body {
     padding: 20px 24px;

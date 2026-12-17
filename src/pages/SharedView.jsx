@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { loadDiagram } from '../utils/diagramStorage';
-import { renderCustomDiagram, hasCustomRenderer } from '../utils/diagramEngine';
-import { renderWithKroki } from '../utils/kroki';
+import { renderCustomDiagram } from '../utils/diagramEngine';
 import './SharedView.css';
 
 export default function SharedView() {
@@ -39,16 +38,11 @@ export default function SharedView() {
                 const type = data.diagramType || 'class';
                 const code = data.code || '';
 
-                if (hasCustomRenderer(type)) {
-                    const result = renderCustomDiagram(code, type);
-                    if (result) {
-                        setRenderedOutput(result);
-                    } else {
-                        setRenderError('Could not render this diagram. Check the diagram syntax.');
-                    }
-                } else {
-                    const result = await renderWithKroki(code, type, 'svg');
+                const result = renderCustomDiagram(code, type);
+                if (result) {
                     setRenderedOutput(result);
+                } else {
+                    setRenderError('Could not render this diagram. Check the diagram syntax.');
                 }
             } catch (err) {
                 if (cancelled) return;
